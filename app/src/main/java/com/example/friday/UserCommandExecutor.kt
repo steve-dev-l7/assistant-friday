@@ -16,7 +16,9 @@ class UserCommandExecutor(private val context: Context, private val listener: Ex
 
     private val TAG = "UserCommandExecutor"
 
-    private val intentClassifier = IntentClassifier(context)
+    private val deactivateRegex =
+        Regex("^(hey\\s+)?(friday\\s+)?(deactivate|shut\\s*down|go\\s+to\\s+sleep|stop\\s+listening)\\b")
+
     private val reminderHandler = Handler(Looper.getMainLooper())
 
     private val contactsMap = HashMap<String, String>()
@@ -57,91 +59,135 @@ class UserCommandExecutor(private val context: Context, private val listener: Ex
     }
 
     fun executeCommand(rawCommand: String) {
-
-        // 1. Model direct-ah CommandResult return pannuthu (slots + confidence ellame ulla irukku)
-        val result = intentClassifier.predict(rawCommand)
-
-        Log.d(TAG, "processCommand: result=$result")
-
-        // 2. Confidence check (Low confidence iruntha reject / unknown forward)
-        if (result.confidence < 0.40f || result.intent.equals("UNKNOWN", ignoreCase = true)) {
-            Log.d(TAG, "Low confidence (${result.confidence}) or UNKNOWN intent. Forwarding raw query: '$rawCommand'")
-            listener.commandExecutorOnUnknownQuery(rawCommand)
+        // "stop" command LLM ah nambi irukka koodadhu, instant ah nadakkanum
+        if (deactivateRegex.containsMatchIn(rawCommand.lowercase().trim())) {
+            listener.commandExecutorOnDeactivate()
             return
         }
+        listener.commandExecutorOnUnknownQuery(rawCommand)   // -> askFriday -> LLM + tools
+    }
 
-        // Case-insensitive comparison kaga uppercase use pandrom
-        when (result.intent.uppercase()) {
-
-            "CALL" -> {
-                val target = result.target
-                if (target.isNullOrBlank()) {
-                    listener.commandExecutorOnSpeak("Who do you want to call?")
-                    return
-                }
-                val phoneNumber = getContactNumberByName(target)
-                if (phoneNumber == null) {
-                    listener.commandExecutorOnSpeak("Contact not found for $target")
-                    return
-                }
-                makePhoneCall(target, phoneNumber)
-                Log.d(TAG, "Detected command as call")
+    fun toolMakeCall(name: String): Map<String, Any> {
+        val number = getContactNumberByName(name)
+            ?: return mapOf("status" to "error", "reason" to "No contact found for '$name'")
+        Handler(Looper.getMainLooper()).postDelayed({
+            try {
+                val tm = context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager
+                tm.placeCall(Uri.fromParts("tel", number, null), Bundle())
+            } catch (e: SecurityException) {
+                listener.commandExecutorOnSpeak("Call permission denied")
+            } catch (e: Exception) {
+                listener.commandExecutorOnSpeak("Something went wrong while trying to call")
             }
+        }, 3500)   // model confirmation pesi mudiya time kudukkurom
+        return mapOf("status" to "calling", "contact" to name)
+    }
 
-            "MESSAGE" -> {
-                val target = result.target
-                val message = result.text
-
-                if (target.isNullOrBlank()) {
-                    listener.commandExecutorOnSpeak("Who should I message?")
-                    return
-                }
-                if (message.isNullOrBlank()) {
-                    listener.commandExecutorOnSpeak("What is the message?")
-                    return
-                }
-
-                val phoneNumber = getContactNumberByName(target)
-                if (phoneNumber == null) {
-                    listener.commandExecutorOnSpeak("Contact not found for $target")
-                    return
-                }
-                sendSms(target, phoneNumber, message)
-                Log.d(TAG, "Detected command as message")
-            }
-
-            "LAUNCH" -> {
-                val app = result.target
-                if (app.isNullOrBlank()) {
-                    listener.commandExecutorOnSpeak("Which app should I open?")
-                    return
-                }
-                openApplication(app)
-                Log.d(TAG, "Detected command as open application")
-            }
-
-            "REMINDER" -> {
-                val task = result.task ?: "reminder"
-                val time = result.time
-                val timeType = result.timeType ?: "relative"
-
-                if (time.isNullOrBlank()) {
-                    listener.commandExecutorOnSpeak("When should I remind you?")
-                    return
-                }
-                setDirectServiceReminder(task, time, timeType)
-            }
-
-            "DEACTIVATE" -> {
-                Log.d(TAG, "Detected command as deactivate")
-                listener.commandExecutorOnDeactivate()
-            }
-
-            else -> {
-                Log.d(TAG, "Intent not handled locally - forwarding raw query to Friday AI: '$rawCommand'")
-                listener.commandExecutorOnUnknownQuery(rawCommand)
-            }
+    fun toolSendMessage(recipient: String, body: String): Map<String, Any> {
+        if (body.isBlank()) return mapOf("status" to "error", "reason" to "Message is empty")
+        val number = getContactNumberByName(recipient)
+            ?: return mapOf("status" to "error", "reason" to "No contact found for '$recipient'")
+        return try {
+            val sms = context.getSystemService(SmsManager::class.java)
+            sms.sendMultipartTextMessage(number, null, sms.divideMessage(body), null, null)
+            mapOf("status" to "sent", "recipient" to recipient)
+        } catch (e: Exception) {
+            Log.e(TAG, "SMS error: ${e.message}")
+            mapOf("status" to "error", "reason" to "Could not send the SMS")
         }
+    }
+
+    fun toolOpenApp(appName: String): Map<String, Any> {
+        val pkg = resolvePackage(appName)
+            ?: return mapOf("status" to "error", "reason" to "Unknown app '$appName'")
+        val intent = context.packageManager.getLaunchIntentForPackage(pkg)
+            ?: return mapOf("status" to "error", "reason" to "$appName is not installed")
+        return try {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+            mapOf("status" to "opened", "app" to appName)
+        } catch (e: Exception) {
+            mapOf("status" to "error", "reason" to "Failed to open $appName")
+        }
+    }
+
+    fun toolSetReminder(task: String, time: String): Map<String, Any> {
+        val absolute = Regex("(am|pm|:)", RegexOption.IGNORE_CASE).containsMatchIn(time)
+        val trigger = (if (absolute) calculateAbsoluteTime(time) else calculateRelativeTime(time))
+            ?: return mapOf("status" to "error", "reason" to "Could not understand the time '$time'")
+        if (trigger - System.currentTimeMillis() <= 0)
+            return mapOf("status" to "error", "reason" to "That time has already passed")
+        scheduleAlarm(task, trigger)
+        return mapOf("status" to "set", "task" to task, "time" to time)
+    }
+
+    fun toolGetDateTime(): Map<String, Any> {
+        val now = java.util.Date()
+        val loc = java.util.Locale.getDefault()
+        return mapOf(
+            "time" to java.text.SimpleDateFormat("hh:mm a", loc).format(now),
+            "date" to java.text.SimpleDateFormat("EEEE, MMMM dd, yyyy", loc).format(now)
+        )
+    }
+
+    private fun resolvePackage(appName: String): String? = when (appName.lowercase()) {
+        // Social / Communication
+        "whatsapp" -> "com.whatsapp"
+        "instagram" -> "com.instagram.android"
+        "facebook" -> "com.facebook.katana"
+        "messenger" -> "com.facebook.orca"
+        "twitter", "x" -> "com.twitter.android"
+        "snapchat" -> "com.snapchat.android"
+        "telegram" -> "org.telegram.messenger"
+        "discord" -> "com.discord"
+        "linkedin" -> "com.linkedin.android"
+        "reddit" -> "com.reddit.frontpage"
+        "pinterest" -> "com.pinterest"
+
+        // Browsers / Google apps
+        "chrome" -> "com.android.chrome"
+        "youtube" -> "com.google.android.youtube"
+        "gmail" -> "com.google.android.gm"
+        "maps", "google maps" -> "com.google.android.apps.maps"
+        "calendar" -> "com.google.android.calendar"
+        "google docs", "docs" -> "com.google.android.apps.docs"
+
+        // Music / Entertainment
+        "spotify" -> "com.spotify.music"
+        "netflix" -> "com.netflix.mediaclient"
+        "prime video", "amazon prime" -> "com.amazon.avod.thirdpartyclient"
+        "hotstar", "disney hotstar" -> "in.startv.hotstar"
+        "youtube music" -> "com.google.android.apps.youtube.music"
+
+        // Shopping / Food / Travel
+        "amazon" -> "com.amazon.mShop.android.shopping"
+        "flipkart" -> "com.flipkart.android"
+        "zomato" -> "com.application.zomato"
+        "swiggy" -> "in.swiggy.android"
+        "uber" -> "com.ubercab"
+        "ola" -> "com.olacabs.customer"
+        "paytm" -> "net.one97.paytm"
+        "phonepe" -> "com.phonepe.app"
+        "google pay", "gpay" -> "com.google.android.apps.nbu.paisa.user"
+
+        // Games
+        "free fire" -> "com.dts.freefireth"
+        "free fire max" -> "com.dts.freefiremax"
+        "pubg", "pubg mobile" -> "com.tencent.ig"
+        "bgmi" -> "com.pubg.imobile"
+        "call of duty", "cod mobile" -> "com.activision.callofduty.shooter"
+        "clash of clans" -> "com.supercell.clashofclans"
+        "clash royale" -> "com.supercell.clashroyale"
+        "minecraft" -> "com.mojang.minecraftpe"
+        "roblox" -> "com.roblox.client"
+        "genshin impact", "genshin" -> "com.miHoYo.GenshinImpact"
+
+        // Utility
+        "calculator" -> "com.android.calculator2"
+        "gallery" -> "com.android.gallery3d"
+        "camera" -> "com.android.camera2"
+
+        else -> null
     }
 
     fun getContactNumberByName(targetName: String): String? {
@@ -238,135 +284,6 @@ class UserCommandExecutor(private val context: Context, private val listener: Ex
             .trim()
             .replace("\\s+".toRegex(), " ")
             .lowercase()
-    }
-
-    private fun makePhoneCall(contactName: String, phoneNumber: String) {
-        listener.commandExecutorOnSpeak("Calling $contactName")
-
-        Handler(Looper.getMainLooper()).postDelayed({
-            try {
-                val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager
-                val uri = Uri.fromParts("tel", phoneNumber, null)
-                telecomManager.placeCall(uri, Bundle())
-            } catch (e: SecurityException) {
-                Log.e(TAG, "SecurityException: ${e.message}")
-                listener.commandExecutorOnSpeak("Call permission denied")
-            } catch (e: Exception) {
-                Log.e(TAG, "Error placing call: ${e.message}")
-                listener.commandExecutorOnSpeak("Something went wrong while trying to call")
-            }
-        }, 1500)
-    }
-
-    private fun openApplication(appName: String) {
-        val packageName = when (appName.lowercase()) {
-            // Social / Communication
-            "whatsapp" -> "com.whatsapp"
-            "instagram" -> "com.instagram.android"
-            "facebook" -> "com.facebook.katana"
-            "messenger" -> "com.facebook.orca"
-            "twitter", "x" -> "com.twitter.android"
-            "snapchat" -> "com.snapchat.android"
-            "telegram" -> "org.telegram.messenger"
-            "discord" -> "com.discord"
-            "linkedin" -> "com.linkedin.android"
-            "reddit" -> "com.reddit.frontpage"
-            "pinterest" -> "com.pinterest"
-
-            // Browsers / Google apps
-            "chrome" -> "com.android.chrome"
-            "youtube" -> "com.google.android.youtube"
-            "gmail" -> "com.google.android.gm"
-            "maps", "google maps" -> "com.google.android.apps.maps"
-            "calendar" -> "com.google.android.calendar"
-            "google docs", "docs" -> "com.google.android.apps.docs"
-
-            // Music / Entertainment
-            "spotify" -> "com.spotify.music"
-            "netflix" -> "com.netflix.mediaclient"
-            "prime video", "amazon prime" -> "com.amazon.avod.thirdpartyclient"
-            "hotstar", "disney hotstar" -> "in.startv.hotstar"
-            "youtube music" -> "com.google.android.apps.youtube.music"
-
-            // Shopping / Food / Travel
-            "amazon" -> "com.amazon.mShop.android.shopping"
-            "flipkart" -> "com.flipkart.android"
-            "zomato" -> "com.application.zomato"
-            "swiggy" -> "in.swiggy.android"
-            "uber" -> "com.ubercab"
-            "ola" -> "com.olacabs.customer"
-            "paytm" -> "net.one97.paytm"
-            "phonepe" -> "com.phonepe.app"
-            "google pay", "gpay" -> "com.google.android.apps.nbu.paisa.user"
-
-            // Games
-            "free fire" -> "com.dts.freefireth"
-            "free fire max" -> "com.dts.freefiremax"
-            "pubg", "pubg mobile" -> "com.tencent.ig"
-            "bgmi" -> "com.pubg.imobile"
-            "call of duty", "cod mobile" -> "com.activision.callofduty.shooter"
-            "clash of clans" -> "com.supercell.clashofclans"
-            "clash royale" -> "com.supercell.clashroyale"
-            "minecraft" -> "com.mojang.minecraftpe"
-            "roblox" -> "com.roblox.client"
-            "genshin impact", "genshin" -> "com.miHoYo.GenshinImpact"
-
-            // Utility
-            "calculator" -> "com.android.calculator2"
-            "gallery" -> "com.android.gallery3d"
-            "camera" -> "com.android.camera2"
-
-            else -> null
-        }
-
-        if (packageName == null) {
-            listener.commandExecutorOnSpeak("Couldn't open $appName")
-            return
-        }
-
-        val launchIntent = context.packageManager.getLaunchIntentForPackage(packageName)
-        if (launchIntent != null) {
-            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            listener.commandExecutorOnSpeak("Opening $appName")
-            try {
-                context.startActivity(launchIntent)
-            } catch (exception: Exception) {
-                Log.d(TAG, "Failed to open $appName ($exception)")
-                listener.commandExecutorOnSpeak("Couldn't open $appName")
-            }
-        } else {
-            listener.commandExecutorOnSpeak("$appName is not installed")
-        }
-    }
-
-    private fun sendSms(targetName: String, phoneNumber: String, messageText: String) {
-        try {
-            val smsManager: SmsManager = context.getSystemService(SmsManager::class.java)
-            val messageParts = smsManager.divideMessage(messageText)
-            smsManager.sendMultipartTextMessage(phoneNumber, null, messageParts, null, null)
-
-            listener.commandExecutorOnSpeak("Done!")
-            Log.d(TAG, "Multipart SMS Sent Successfully to $targetName. Total parts: ${messageParts.size}")
-        } catch (e: Exception) {
-            Log.e(TAG, "SMS Send Error: ${e.message}")
-            listener.commandExecutorOnSpeak("Can't send SMS right now")
-        }
-    }
-
-    private fun setDirectServiceReminder(taskText: String, timeText: String, timeType: String) {
-        val triggerTimeMillis = if (timeType == "relative") {
-            calculateRelativeTime(timeText)
-        } else {
-            calculateAbsoluteTime(timeText)
-        }
-
-        if (triggerTimeMillis == null) {
-            listener.commandExecutorOnSpeak("Sorry, I couldn't understand that time")
-            return
-        }
-
-        scheduleAlarm(taskText, triggerTimeMillis)
-        listener.commandExecutorOnSpeak("Okay, I'll remind you to $taskText at $timeText")
     }
 
     private fun scheduleAlarm(taskText: String, triggerTimeMillis: Long) {

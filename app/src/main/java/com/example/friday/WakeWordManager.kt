@@ -42,7 +42,8 @@ class WakeWordManager (private val context: Context, private val listener: WakeW
         "try day",
         "hi day",
         "ryday",
-        "phyday"
+        "phyday",
+        "nova",
     )
 
     fun initVOSK() {

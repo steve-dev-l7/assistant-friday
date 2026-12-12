@@ -50,6 +50,12 @@ class HomePage : AppCompatActivity(), TextToSpeech.OnInitListener {
     private var glowAnimator : ObjectAnimator ?=null
 
     private lateinit var fridayChat : LinearLayout
+
+    private lateinit var edithClient:EdithClient
+    private lateinit var edithBrain: EdithBrain
+    private lateinit var edithStatus: TextView
+    private lateinit var edithController: LinearLayout
+
     private val requiredPermissions = mutableListOf(
         Manifest.permission.FOREGROUND_SERVICE,
         Manifest.permission.RECORD_AUDIO,
@@ -62,10 +68,12 @@ class HomePage : AppCompatActivity(), TextToSpeech.OnInitListener {
         Manifest.permission.FOREGROUND_SERVICE,
         Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
         Manifest.permission.READ_PHONE_STATE,
+
     ).apply {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             Manifest.permission.FOREGROUND_SERVICE_MICROPHONE
             Manifest.permission.SCHEDULE_EXACT_ALARM
+            Manifest.permission.POST_NOTIFICATIONS
         }
     }.toTypedArray()
 
@@ -230,12 +238,17 @@ class HomePage : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         val settings = findViewById<LinearLayout>(R.id.settings)
 
-
-
+        edithStatus = findViewById(R.id.edithStatus)
+        edithClient = EdithClient(this)
+        edithController = findViewById(R.id.edithController)
         fridayChat = findViewById(R.id.fridayChat)
 
         fridayChat.setOnClickListener {
             startActivity(Intent(this, ActivityChat::class.java))
+        }
+
+        edithController.setOnClickListener {
+            startActivity(Intent(this, EdithControllerActivity::class.java))
         }
 
         settings.setOnClickListener {
@@ -275,6 +288,8 @@ class HomePage : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
 
     }
+
+
 
     override fun onInit(status: Int) {
         if(status== TextToSpeech.SUCCESS){

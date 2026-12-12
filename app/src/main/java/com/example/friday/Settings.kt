@@ -17,7 +17,26 @@ import java.util.Calendar
 
 class Settings : AppCompatActivity() {
 
-    @SuppressLint("MissingInflatedId")
+    companion object {
+        // recommended single-set values for Gemma + tool calling
+        private const val DEF_TEMP = 0.5f
+        private const val DEF_TOP_P = 0.9f
+        private const val DEF_TOP_K = 40
+    }
+
+    // one helper instead of three copy-pasted listeners
+    private fun bindSeek(seek: SeekBar, label: TextView, format: (Int) -> String) {
+        seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                label.text = format(progress)
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+        label.text = format(seek.progress)
+    }
+
+    @SuppressLint("MissingInflatedId", "SetTextI18n")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
@@ -28,7 +47,14 @@ class Settings : AppCompatActivity() {
         val etMobile = findViewById<EditText>(R.id.etMobile)
         val etDob = findViewById<EditText>(R.id.etDob)
 
-        // ===== load existing user data =====
+        val seekTemp = findViewById<SeekBar>(R.id.seekTemperature)
+        val seekTopP = findViewById<SeekBar>(R.id.seekTopP)
+        val seekTopK = findViewById<SeekBar>(R.id.seekTopK)
+        val tvTemp = findViewById<TextView>(R.id.tvTempLabel)
+        val tvTopP = findViewById<TextView>(R.id.tvTopPLabel)
+        val tvTopK = findViewById<TextView>(R.id.tvTopKLabel)
+
+        // ===== load user data =====
         etName.setText(prefs.getString("name", ""))
         etMobile.setText(prefs.getString("mobile", ""))
         etDob.setText(prefs.getString("dob", ""))
@@ -37,109 +63,86 @@ class Settings : AppCompatActivity() {
             val cal = Calendar.getInstance()
             DatePickerDialog(this, { _, y, m, d ->
                 etDob.setText("%02d/%02d/%d".format(d, m + 1, y))
-            }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show()
+            }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).apply {
+                datePicker.maxDate = System.currentTimeMillis() // no future birthdays
+            }.show()
         }
 
-        // ===== sampler config sliders =====
-        val seekTemp = findViewById<SeekBar>(R.id.seekTemperature)
-        val tvTemp = findViewById<TextView>(R.id.tvTempLabel)
-        seekTemp.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
-                tvTemp.text = "Temperature: %.2f".format(progress / 100f)
-            }
-            override fun onStartTrackingTouch(sb: SeekBar?) {}
-            override fun onStopTrackingTouch(sb: SeekBar?) {}
-        })
+        // ===== sliders =====
+        // set progress first, then bind, so labels show correct values on load
+        seekTemp.progress = (prefs.getFloat("temperature", DEF_TEMP) * 100).toInt()
+        seekTopP.progress = (prefs.getFloat("topP", DEF_TOP_P) * 100).toInt()
+        seekTopK.progress = prefs.getInt("topK", DEF_TOP_K)
 
-        val seekTopP = findViewById<SeekBar>(R.id.seekTopP)
-        val tvTopP = findViewById<TextView>(R.id.tvTopPLabel)
-        seekTopP.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
-                tvTopP.text = "Top-P: %.2f".format(progress / 100f)
-            }
-            override fun onStartTrackingTouch(sb: SeekBar?) {}
-            override fun onStopTrackingTouch(sb: SeekBar?) {}
-        })
+        bindSeek(seekTemp, tvTemp) { "Temperature: %.2f".format(it / 100f) }
+        bindSeek(seekTopP, tvTopP) { "Top-P: %.2f".format(it / 100f) }
+        bindSeek(seekTopK, tvTopK) { "Top-K: $it" }
 
-        val seekTopK = findViewById<SeekBar>(R.id.seekTopK)
-        val tvTopK = findViewById<TextView>(R.id.tvTopKLabel)
-        seekTopK.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
-                tvTopK.text = "Top-K: $progress"
-            }
-            override fun onStartTrackingTouch(sb: SeekBar?) {}
-            override fun onStopTrackingTouch(sb: SeekBar?) {}
-        })
-
-        // load saved (or default) model params — same defaults FridayBrain uses
-        seekTemp.progress = (prefs.getFloat("temperature", 0.7f) * 100).toInt()
-        seekTopP.progress = (prefs.getFloat("topP", 0.95f) * 100).toInt()
-        seekTopK.progress = prefs.getInt("topK", 10)
-
-        // set label text on first load too (listener only fires on change)
-        tvTemp.text = "Temperature: %.2f".format(seekTemp.progress / 100f)
-        tvTopP.text = "Top-P: %.2f".format(seekTopP.progress / 100f)
-        tvTopK.text = "Top-K: ${seekTopK.progress}"
+        // ===== reset to recommended =====
+        findViewById<TextView>(R.id.btnReset).setOnClickListener {
+            seekTemp.progress = (DEF_TEMP * 100).toInt()
+            seekTopP.progress = (DEF_TOP_P * 100).toInt()
+            seekTopK.progress = DEF_TOP_K
+        }
 
         // ===== save =====
-        findViewById<TextView>(R.id.btnSave).setOnClickListener {
-
-            val dialog = ProgressDialog(this)
-            dialog.setTitle("Please wait")
-            dialog.setMessage("Making Changes")
-            dialog.setCancelable(false)
-            dialog.show()
+        val btnSave = findViewById<TextView>(R.id.btnSave)
+        btnSave.setOnClickListener {
 
             val name = etName.text.toString().trim()
             val mobile = etMobile.text.toString().trim()
             val dob = etDob.text.toString().trim()
 
-            if (mobile.isNotEmpty() && mobile.length != 10) {
-                Toast.makeText(this, "mobile number is wrong", Toast.LENGTH_LONG).show()
+            // validate BEFORE showing the dialog
+            if (name.isEmpty()) {
+                Toast.makeText(this, "Please enter your name", Toast.LENGTH_LONG).show()
                 return@setOnClickListener
+            }
+            if (mobile.isNotEmpty() && mobile.length != 10) {
+                Toast.makeText(this, "Mobile number is wrong", Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+
+            btnSave.isEnabled = false // stop double taps
+
+            val dialog = ProgressDialog(this).apply {
+                setTitle("Please wait")
+                setMessage("Making changes")
+                setCancelable(false)
+                show()
             }
 
             prefs.edit {
                 putString("name", name)
                 putString("mobile", mobile)
                 putString("dob", dob)
-                putFloat("temperature", seekTemp.progress / 100f)
-                putFloat("topP", seekTopP.progress / 100f)
-                putInt("topK", seekTopK.progress)
+                putFloat("temperature", (seekTemp.progress / 100f).coerceIn(0.1f, 1.0f))
+                putFloat("topP", (seekTopP.progress / 100f).coerceIn(0.1f, 1.0f))
+                putInt("topK", seekTopK.progress.coerceAtLeast(1))
             }
-
 
             lifecycleScope.launch {
                 try {
-                    // PUTHU UPDATE: Callback add panniyachu
-                    val modelPath = ModelAssetManager.getModelPath(applicationContext) { progress, message ->
-                        // ProgressDialog-oda text-a dynamic ah update pandrom!
+                    val modelPath = ModelAssetManager.getModelPath(applicationContext) { _, message ->
                         dialog.setMessage(message)
                     }
 
-                    // The Architect's Fix: Settings maathuna Friday-a restart pannanum
-                    // Illana pazhaya memory-la thaan irukkum
+                    // restart Friday so new settings take effect
                     if (FridayBrain.isReady) {
                         FridayBrain.shutdown()
                     }
-
-                    // FridayBrain-a puthu settings-oda initialize pandrom
                     FridayBrain.initialize(applicationContext, modelPath)
 
                     dialog.dismiss()
-
-                    val intent = Intent(this@Settings, HomePage::class.java)
-                    startActivity(intent)
-
-                    // FIX: finish()-a coroutine kulla kondu vanthachu
+                    startActivity(Intent(this@Settings, HomePage::class.java))
                     finish()
-
                 } catch (e: Exception) {
                     dialog.dismiss()
+                    btnSave.isEnabled = true
                     Toast.makeText(this@Settings, "Failed to save: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
-            finish()
+            // NO finish() here, it was cancelling the coroutine
         }
     }
 }

@@ -20,6 +20,8 @@ class CommandListenerManager(private val context: Context, private val listener:
     interface CommandResultListener{
         fun onCommandReceived(command: String)
         fun onCommandError(error: String)
+
+        fun onPartialSpeech(text: String)
     }
 
     init{
@@ -54,7 +56,13 @@ class CommandListenerManager(private val context: Context, private val listener:
             }
 
             override fun onPartialResults(partialResults: Bundle?) {
-                Log.d(TAG,partialResults.toString())
+                Log.d(TAG, "Partial keys=${partialResults?.keySet()}")
+
+                val text = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                    ?: partialResults?.getStringArrayList("android.speech.extra.UNSTABLE_TEXT")?.firstOrNull()
+
+                Log.d(TAG, "Partial text=$text")
+                if (!text.isNullOrBlank()) listener.onPartialSpeech(text)
             }
 
             override fun onReadyForSpeech(params: Bundle?) {
@@ -86,6 +94,7 @@ class CommandListenerManager(private val context: Context, private val listener:
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-IN")
                 putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
                 putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             }
 
             speechRecognizer?.startListening(intent)

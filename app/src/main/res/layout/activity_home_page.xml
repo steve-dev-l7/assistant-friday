@@ -146,6 +146,34 @@
             android:id="@+id/settings"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="0dp"
+            android:layout_weight="1"
+            android:background="@drawable/edittext_bg"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="28dp"
+                android:gravity="center"
+                android:src="@drawable/settings"
+                android:textSize="22sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Settings"
+                android:textColor="#A07060"
+                android:textSize="11sp" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/edithController"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="6dp"
             android:background="@drawable/edittext_bg"
@@ -153,17 +181,18 @@
             android:gravity="center"
             android:padding="14dp">
 
-            <ImageView
+            <TextView
                 android:layout_width="match_parent"
-                android:layout_height="28dp"
-                android:src="@drawable/settings"
+                android:layout_height="wrap_content"
+                android:text="🤖"
                 android:textSize="22sp"
                 android:gravity="center"/>
 
             <TextView
+                android:id="@+id/edithStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Settings"
+                android:text="Edith"
                 android:textColor="#A07060"
                 android:textSize="11sp"
                 android:layout_marginTop="4dp"/>

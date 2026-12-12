@@ -39,6 +39,7 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
 
     private val fullResponse = StringBuffer()
 
+    private lateinit var panel: FridayPanel
 
     private lateinit var commandManager: CommandListenerManager // lateinit (Late Initialization) we are promising to the kotlin compiler I will init this variable later
 
@@ -51,6 +52,7 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
     private val serviceScope = CoroutineScope(Dispatchers.Default + serviceJob)
 
     private val binder = LocalBinder()
+
 
 
 
@@ -71,9 +73,13 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
 
         // init user command executor
         userCommandExecutor= UserCommandExecutor(this,this)
+        FridayActions.executor = userCommandExecutor
 
         // creating obj for call listener
         callListener = CallListener()
+
+        panel = FridayPanel(this)
+        FridayActions.panel = panel
         startCallListener()
 
 
@@ -100,12 +106,19 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
 
         val serviceChannel= NotificationChannel(
             CHANNELID,
-            "Friday is listening",
+            "Friday Service Channel",
             NotificationManager.IMPORTANCE_HIGH
         )
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(serviceChannel)
     }
+
+
+
+
+
+
+
 
     private fun startForeground(){
         val notification= NotificationCompat.Builder(this,CHANNELID)
@@ -124,6 +137,7 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
     //own service destroy panna intha call pannuvom background la irukka yelleme stop agidum
     override fun onDestroy() {
         stopCallListener()
+        panel.hide()
         wakeWordManager?.stopRecognizer()
         commandManager.destroyCommandListenerManager() // here we are not used the ? null check because the variable is lateinit so the variable should have value else the app will crash
         serviceJob.cancel()
@@ -136,7 +150,10 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
     override fun onWakeWordDetected(detected: Boolean, text: String) {
         if(detected){
             speakOut("Yes?","HEARING")
+            panel.clearChart()
+            panel.setTranscript("Listening…")
         }
+
     }
 
     // from WakeWordManager interface anga model loade agalana antha error inga show agum log cat la show pandrom
@@ -160,6 +177,7 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
             tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener(){
                 override fun onDone(utteranceId: String?) {
                     if(utteranceId=="HEARING") {
+
                         wakeWordManager?.stopForHandsOff()
                         commandManager.startListeningForCommand()
                         return
@@ -179,10 +197,12 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
                         wakeWordManager?.restartWakeWord()
                         Log.d(TAG, "VOSK restarted end of a tts")
                     }
+                    panel.hide()
                 }
 
                 @Deprecated("Deprecated in Java")
                 override fun onError(utteranceId: String?) {
+                    panel.hide()
                     wakeWordManager?.restartWakeWord()
                 }
 
@@ -225,14 +245,17 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
     // from CommandListenerManager interface user happy ku kudukkura command ah inga tha varum CommandListenerManager class la irunthu ing antha command ah process pandrom
     override fun onCommandReceived(command: String) {
         Log.d("Friday", "Command: $command")
-
+        panel.setTranscript(command)
         userCommandExecutor.executeCommand(command)
     }
 
     // from CommandListenerManager interface user kudutha command detect agalana illa internet illana error inga varum atha speakOut fun ku send pani user ku sollurom
     override fun onCommandError(error: String) {
+        panel.hide()
         speakOut(error,"COMMAND_LISTENER_MANAGER_ERROR")
     }
+
+    override fun onPartialSpeech(text: String) = panel.setTranscript(text)
 
     // from userCommandExecutor Interface command execute pannamudiayama illana yethavathu info sollanum na anga irunthu inga vathudum
     override fun commandExecutorOnSpeak(text: String) {
@@ -240,6 +263,7 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
     }
 
     override fun commandExecutorOnUnknownQuery(rawCommand: String) {
+        panel.setTranscript("Executing command...")
         askFriday(rawCommand)
     }
 
@@ -295,7 +319,6 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
                     }
                 },
                 onDone = {
-                    // Leftover text edhachum irundha, athaiyum translate panni pesurom
                     val leftover = sentenceBuffer.toString().trim()
                     if (leftover.isNotEmpty()) {
 
@@ -310,6 +333,7 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
                     }
                     Log.d("Friday Response",fullResponse.toString())
                     fullResponse.delete(0,fullResponse.length)
+
                 }
             )
         }

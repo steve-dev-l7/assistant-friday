@@ -1,5 +1,8 @@
+import com.android.testing.utils.parseMinorApiFromHash
+
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
 }
 
 configurations.all {
@@ -11,8 +14,17 @@ configurations.all {
 
 android {
     namespace = "com.example.friday"
-    compileSdk = 37
+    compileSdk {
+        version = release(37){
+            minorApiLevel = 1
+        }
 
+    }
+
+    buildFeatures {
+
+        compose = true
+    }
 
 
     defaultConfig {
@@ -57,11 +69,9 @@ dependencies {
     //noinspection UseTomlInstead
     implementation("com.alphacephei:vosk-android:0.3.75")
     //noinspection UseTomlInstead
-    implementation("org.tensorflow:tensorflow-lite:2.17.0")
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.1")
     //noinspection UseTomlInstead
-    implementation("com.google.ai.edge.litertlm:litertlm-android:0.17.1")
-    //noinspection UseTomlInstead
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
     //noinspection UseTomlInstead
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
     //noinspection UseTomlInstead
@@ -72,5 +82,12 @@ dependencies {
     implementation("org.eclipse.paho:org.eclipse.paho.android.service:1.1.1")
     //noinspection UseTomlInstead
     implementation("com.google.mlkit:translate:17.0.3")
-
+    //noinspection UseTomlInstead
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
+    //noinspection UseTomlInstead
+    implementation("androidx.compose.ui:ui")
+    //noinspection UseTomlInstead
+    implementation("androidx.compose.foundation:foundation")
+    //noinspection UseTomlInstead
+    implementation("androidx.compose.animation:animation")
 }
