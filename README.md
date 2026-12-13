@@ -170,13 +170,14 @@ After all three steps, turn off your internet and Friday will keep working. ✈�
 
 ## ⚠️ Known limitations
 
-- **A small model makes mistakes.** Gemma 4 E2B sometimes talks about an action instead of calling the tool, or picks the wrong one. Single commands work best. Multi-action sentences are experimental.
+- **A small model makes mistakes.** Gemma 4 E4B sometimes talks about an action instead of calling the tool, or picks the wrong one. Single commands work best. Multi-action sentences are experimental.
 - **SMS is sent without a confirmation step**, so check what Friday heard before relying on it.
 - **Wake word can trigger on media.** If a video or reel says the wake word, Friday may wake up. Speaker verification is on the roadmap.
 - **Contact matching is fuzzy.** Nicknames work only if they match what is saved in your contacts.
 - **Phones differ.** GPU acceleration, overlay behaviour and lock screen controls can vary between phone brands.
 
 ---
+
 
 ## 📁 Project structure
 
@@ -226,6 +227,14 @@ assistant-friday/
 ⚠️ **Play Protect warning:** Google Play Protect may show "unrecognized app" because Friday is not distributed through the Play Store. Tap **More details → Install anyway**. The app is open source, so you can read every line of code in this repo.
 
 🔐 **Display over other apps is greyed out?** Android restricts sensitive permissions for apps installed from outside the Play Store. Go to **Settings → Apps → Friday → ⋮ (top right) → Allow restricted settings**, then enable **Display over other apps**.
+
+## 📄 License
+
+The source code is released under the [MIT License](LICENSE).
+
+### Third-party components
+- The AI model (Gemma) is **not** part of this repository. The app downloads it on first launch, and it is covered by Google's Gemma license: https://ai.google.dev/gemma/terms
+- Vosk, LiteRT-LM, Jetpack Compose and other libraries keep their own licenses.
 
 ## 🤝 Contributing
 
