@@ -8,7 +8,7 @@
 
 ![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)
 ![Offline](https://img.shields.io/badge/mode-Offline-blueviolet)
-![LLM](https://img.shields.io/badge/LLM-Gemma%204%20E2B-4285F4?logo=google&logoColor=white)
+![LLM](https://img.shields.io/badge/LLM-Gemma%204%20E4B-4285F4?logo=google&logoColor=white)
 ![Status](https://img.shields.io/badge/status-active-brightgreen)
 
 </div>
@@ -29,7 +29,7 @@ It has a personality too: sharp, witty, and a little sarcastic.
 ## 🚀 Features
 
 - 🔒 **Fully offline**: after the one-time setup, everything runs on-device and nothing is sent to a server
-- 🤖 **On-device LLM with tool calling**: Gemma 4 E2B (`.litertlm`, about 2.6 GB) runs locally through LiteRT-LM. The model decides which phone action to run, so there is no separate intent classifier
+- 🤖 **On-device LLM with tool calling**: Gemma 4 E2B (`.litertlm`, about 3.6 GB) runs locally through LiteRT-LM. The model decides which phone action to run, so there is no separate intent classifier
 - 📞 **Phone control**: call contacts, send SMS, open apps, set reminders and timers, ask the time
 - 🎵 **Built-in music player**: shuffles music from your phone, with notification and lock screen controls. Voice notes and call recordings are filtered out
 - 🪟 **Visual overlay panel**: a panel that pops open from a screen corner and shows
