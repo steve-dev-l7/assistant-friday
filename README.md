@@ -9,7 +9,7 @@
 ![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)
 ![Offline](https://img.shields.io/badge/mode-Offline-blueviolet)
 ![LLM](https://img.shields.io/badge/LLM-Gemma%204%20E4B-4285F4?logo=google&logoColor=white)
-![Status](https://img.shields.io/badge/status-active-brightgreen)
+![Status](https://img.shields.io/badge/status-beta-orange)
 
 </div>
 
