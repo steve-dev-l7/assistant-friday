@@ -19,6 +19,13 @@ class UserCommandExecutor(private val context: Context, private val listener: Ex
     private val deactivateRegex =
         Regex("^(hey\\s+)?(friday\\s+)?(deactivate|shut\\s*down|go\\s+to\\s+sleep|stop\\s+listening)\\b")
 
+    private val musicActionRegex = Regex(
+        "^(hey\\s+)?(friday\\s+)?(pause|stop|resume|next|previous|prev|skip|shuffle)(\\s+(the\\s+)?(music|song|songs|track))?$"
+    )
+    private val playMusicRegex = Regex(
+        "^(hey\\s+)?(friday\\s+)?play(\\s+(some\\s+|a\\s+|the\\s+)?(music|song|songs|track|tracks)|\\s+(.+))$"
+    )
+
     private val reminderHandler = Handler(Looper.getMainLooper())
 
     private val contactsMap = HashMap<String, String>()
@@ -59,14 +66,19 @@ class UserCommandExecutor(private val context: Context, private val listener: Ex
     }
 
     fun executeCommand(rawCommand: String) {
-        // "stop" command LLM ah nambi irukka koodadhu, instant ah nadakkanum
-        if (deactivateRegex.containsMatchIn(rawCommand.lowercase().trim())) {
+        val clean = rawCommand.lowercase().trim()
+
+        // 1. Deactivate instant check
+        if (deactivateRegex.containsMatchIn(clean)) {
             listener.commandExecutorOnDeactivate()
             return
         }
-        listener.commandExecutorOnUnknownQuery(rawCommand)   // -> askFriday -> LLM + tools
-    }
 
+
+
+        // 4. Everything else -> LLM + tools
+        listener.commandExecutorOnUnknownQuery(rawCommand)
+    }
     fun toolMakeCall(name: String): Map<String, Any> {
         val number = getContactNumberByName(name)
             ?: return mapOf("status" to "error", "reason" to "No contact found for '$name'")
@@ -352,5 +364,49 @@ class UserCommandExecutor(private val context: Context, private val listener: Ex
         }
 
         return calendar.timeInMillis
+    }
+
+    fun toolPlayMusic(query: String): Map<String, Any> {
+        val music = FridayActions.music
+            ?: return mapOf("status" to "error", "reason" to "player not ready")
+        Log.d("FridayMusic", "toolPlayMusic called: query='$query', music=$music")
+        val lib = MusicLibrary.tracks(context)
+        Log.d("FridayMusic", "Tracks found: ${lib.size}")
+        if (lib.isEmpty()) return mapOf("status" to "error",
+            "reason" to "No music found. Check storage permission or music folders.")
+
+        val q = query.trim().lowercase()
+        if (q.isEmpty()) {
+            if (music.hasQueue) music.resume() else music.playShuffled(lib)
+        } else {
+            val byTitle = lib.firstOrNull { it.title.lowercase().contains(q) }
+            val byMeta = lib.filter { q in it.artist.lowercase() || q in it.album.lowercase() }
+            when {
+                byTitle != null -> music.playShuffled(lib, first = byTitle)
+                byMeta.isNotEmpty() -> music.playShuffled(byMeta)
+                else -> {
+
+                    return mapOf("status" to "error", "reason" to "No song, artist or album matches '$query'")
+                }
+            }
+        }
+        val t = music.current
+
+        return mapOf("status" to "playing")
+    }
+
+    fun toolMusicControl(action: String): Map<String, Any> {
+        val music = FridayActions.music
+            ?: return mapOf("status" to "error", "reason" to "player not ready")
+        when (action.lowercase().trim()) {
+            "play" -> music.resume()
+            "pause" -> music.pause()
+            "stop" -> music.stop()
+            "next" -> music.next()
+            "previous", "prev" -> music.previous()
+            "shuffle" -> music.playShuffled(MusicLibrary.tracks(context))
+            else -> return mapOf("status" to "error", "reason" to "Unknown action '$action'")
+        }
+        return mapOf("status" to "ok", "action" to action)
     }
 }

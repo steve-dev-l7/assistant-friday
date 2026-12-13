@@ -8,6 +8,8 @@ import com.google.ai.edge.litertlm.ToolSet
 object FridayActions {
     @Volatile var executor: UserCommandExecutor? = null
     @Volatile var panel: FridayPanel? = null
+
+    @Volatile var music: MusicPlayer? = null
 }
 
 class FridayTools : ToolSet {
@@ -69,5 +71,48 @@ class FridayTools : ToolSet {
         else
             mapOf("status" to "error", "reason" to "Overlay permission missing. Just explain verbally.")
     }
+
+    @Tool(description = "Add one or more tasks to the user's saved to-do list and show the list on screen. Use for: add to my to-do list, note down, put on my list, make a checklist.")
+    fun addTodo(
+        @ToolParam(description = "Task texts, each max 8 words") items: List<String>
+    ): Map<String, Any> {
+        val panel = FridayActions.panel ?: return notReady()
+        val clean = items.map { it.trim().take(60) }.filter { it.isNotEmpty() }.take(10)
+        if (clean.isEmpty()) return mapOf("status" to "error", "reason" to "No tasks given")
+        val total = panel.addTodos(clean)
+        panel.logStep("Added ${clean.size} to to-do", true)
+        return mapOf("status" to "saved", "added" to clean.size, "total" to total)
+    }
+
+    @Tool(description = "Show the user's saved to-do list on screen.")
+    fun showTodo(): Map<String, Any> {
+        val panel = FridayActions.panel ?: return notReady()
+        val n = panel.showTodos()
+        return if (n == 0) mapOf("status" to "empty") else mapOf("status" to "shown", "count" to n)
+    }
+
+    @Tool(description = "Mark a saved to-do item as done.")
+    fun completeTodo(
+        @ToolParam(description = "A few words from the task") item: String
+    ): Map<String, Any> {
+        val panel = FridayActions.panel ?: return notReady()
+        val done = panel.completeTodo(item)
+        return if (done != null) mapOf("status" to "done", "task" to done)
+        else mapOf("status" to "error", "reason" to "No task matches '$item'")
+    }
+
+    @Tool(description = "Play music from the phone. With an empty query, shuffle all music or resume. With a query, play that song, artist or album.")
+    fun playMusic(
+        @ToolParam(description = "Song, artist or album name. Empty string to shuffle everything") query: String
+
+    ): Map<String, Any> {
+        android.util.Log.d("FridayMusic", "FridayTools.playMusic triggered with query='$query'")
+        return ex()?.toolPlayMusic(query) ?: notReady()
+    }
+
+    @Tool(description = "Control music playback.")
+    fun musicControl(
+        @ToolParam(description = "Exactly one of: play, pause, stop, next, previous, shuffle") action: String
+    ): Map<String, Any> = ex()?.toolMusicControl(action) ?: notReady()
 
 }

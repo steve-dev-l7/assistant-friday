@@ -53,8 +53,9 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
 
     private val binder = LocalBinder()
 
+    private var isAiGenerating = false
 
-
+    private lateinit var music: MusicPlayer
 
     override fun onCreate() {
         super.onCreate()
@@ -80,6 +81,10 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
 
         panel = FridayPanel(this)
         FridayActions.panel = panel
+
+        music = MusicPlayer(this)
+        FridayActions.music = music
+
         startCallListener()
 
 
@@ -115,11 +120,6 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
 
 
 
-
-
-
-
-
     private fun startForeground(){
         val notification= NotificationCompat.Builder(this,CHANNELID)
             .setContentTitle("Friday Service Running")
@@ -128,7 +128,8 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
             .build()
 
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-            startForeground(101, notification, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+            val type = android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+            startForeground(101, notification, type)
         } else {
             startForeground(101, notification)
         }
@@ -137,6 +138,7 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
     //own service destroy panna intha call pannuvom background la irukka yelleme stop agidum
     override fun onDestroy() {
         stopCallListener()
+        music.stop()
         panel.hide()
         wakeWordManager?.stopRecognizer()
         commandManager.destroyCommandListenerManager() // here we are not used the ? null check because the variable is lateinit so the variable should have value else the app will crash
@@ -149,8 +151,9 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
     //rom WakeWordManager interface user friday or happy nu call panna detect agutha illaiyanu inga tha theriyum true na detected else not detected
     override fun onWakeWordDetected(detected: Boolean, text: String) {
         if(detected){
+            music.holdForVoice()
             speakOut("Yes?","HEARING")
-            panel.clearChart()
+            panel.clearCards()
             panel.setTranscript("Listening…")
         }
 
@@ -190,19 +193,22 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
 
                     // AI streaming chunk-ah irundha, adhu truly LAST chunk ah nu mattum check pandrom
                     // intermediate chunk na wake word restart pannama, innum TTS speak pannikittu irukkum
-                    val isIntermediateAiChunk=utteranceId?.startsWith("AI_REPLY_") == true &&
-                            utteranceId!=lastAiUtteranceId
+                    val isIntermediateAiChunk=utteranceId?.startsWith("AI_REPLY_" )== true &&
+                             utteranceId!=lastAiUtteranceId
 
                     if(wakeWordManager?.speechService==null && !isIntermediateAiChunk){
                         wakeWordManager?.restartWakeWord()
                         Log.d(TAG, "VOSK restarted end of a tts")
+                        panel.hide()
+                        music.releaseVoice()
                     }
-                    panel.hide()
+
                 }
 
                 @Deprecated("Deprecated in Java")
                 override fun onError(utteranceId: String?) {
                     panel.hide()
+                    music.releaseVoice()
                     wakeWordManager?.restartWakeWord()
                 }
 
@@ -300,6 +306,7 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
             speakOut("Give me a second sir, still loading", "AI_NOT_READY")
             return
         }
+        isAiGenerating = true
         tts?.stop()
         aiChunkCounter = 0
         val sentenceBuffer = StringBuilder()
@@ -319,6 +326,7 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
                     }
                 },
                 onDone = {
+                    isAiGenerating = false
                     val leftover = sentenceBuffer.toString().trim()
                     if (leftover.isNotEmpty()) {
 

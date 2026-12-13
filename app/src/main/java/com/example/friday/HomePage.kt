@@ -75,6 +75,12 @@ class HomePage : AppCompatActivity(), TextToSpeech.OnInitListener {
             Manifest.permission.SCHEDULE_EXACT_ALARM
             Manifest.permission.POST_NOTIFICATIONS
         }
+    }.apply {
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU){
+            Manifest.permission.READ_MEDIA_AUDIO
+        }else{
+            Manifest.permission.READ_EXTERNAL_STORAGE
+        }
     }.toTypedArray()
 
     private var tts: TextToSpeech? = null

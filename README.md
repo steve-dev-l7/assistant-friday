@@ -8,8 +8,8 @@
 
 ![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)
 ![Offline](https://img.shields.io/badge/mode-Offline-blueviolet)
-![TFLite](https://img.shields.io/badge/ML-TensorFlow%20Lite-FF6F00?logo=tensorflow&logoColor=white)
-![Status](https://img.shields.io/badge/status-complete-brightgreen)
+![LLM](https://img.shields.io/badge/LLM-Gemma%204%20E2B-4285F4?logo=google&logoColor=white)
+![Status](https://img.shields.io/badge/status-active-brightgreen)
 
 </div>
 
@@ -17,7 +17,7 @@
 
 ## ✨ What is Friday?
 
-Friday is a voice assistant that lives entirely on your Android device. You speak, it understands, it acts, and it talks back, all without an internet connection.
+Friday is a voice assistant that lives entirely on your Android device. You speak, it understands, it acts on your phone, and it talks back, all without an internet connection.
 
 It has a personality too: sharp, witty, and a little sarcastic.
 
@@ -29,29 +29,40 @@ It has a personality too: sharp, witty, and a little sarcastic.
 ## 🚀 Features
 
 - 🔒 **Fully offline**: after the one-time setup, everything runs on-device and nothing is sent to a server
-- 🤖 **On-device LLM**: a Gemma model (`.litertlm`, about 2.5 GB) runs locally through LiteRT-LM for natural, in-character conversation
+- 🤖 **On-device LLM with tool calling**: Gemma 4 E2B (`.litertlm`, about 2.6 GB) runs locally through LiteRT-LM. The model decides which phone action to run, so there is no separate intent classifier
+- 📞 **Phone control**: call contacts, send SMS, open apps, set reminders and timers, ask the time
+- 🎵 **Built-in music player**: shuffles music from your phone, with notification and lock screen controls. Voice notes and call recordings are filtered out
+- 🪟 **Visual overlay panel**: a panel that pops open from a screen corner and shows
+  - your words live while you speak
+  - flowcharts when you ask Friday to explain something
+  - a saved to-do list you can tick off
+  - a code viewer when you ask for code
+  - a mission card when one sentence triggers several actions
 - 🗣️ **Speech-to-Text (STT)**: talk to Friday naturally
-- 🔊 **Text-to-Speech (TTS)**: Friday talks back in voice
-- 🧠 **On-device intent classification**: a custom-trained TensorFlow Lite model with 5 intent classes
-- 🧩 **Slot extraction**: rule-based extraction of `target`, `task`, `time`, and `timeType` from your command
+- 🔊 **Text-to-Speech (TTS)**: Friday talks back in voice, sentence by sentence while the model is still generating
 - 😎 **Character**: a witty personality that makes every reply feel alive
-- ⚡ **Fast and lightweight**: no network latency, runs smoothly on a phone
+- ⚡ **Fast and lightweight**: no network latency. The app itself is small, because there is no extra classifier model to ship
 
 ---
 
 ## 🏗️ How it works
 
 ```
- 🎤 Voice  ──►  STT  ──►  Intent Classifier (TFLite)  ──►  Slot Extraction  ──►  Action
+ 🎤 Voice ──► Wake word (Vosk) ──► STT (Google, offline) ──► Gemma 4 + tools ──► Action
+                                                                  │                 │
+                                          music / stop commands ──┘                 ▼
+                                          handled instantly                 Overlay panel
                                                                                    │
- 🔊 Speaker ◄──  TTS  ◄──────────────  Response Generator  ◄───────────────────────┘
+ 🔊 Speaker ◄── TTS ◄─────────────── streamed reply ◄──────────────────────────────┘
 ```
 
-1. **Listen**: your speech is converted to text on-device
-2. **Understand**: the TFLite model classifies what you want (intent)
-3. **Extract**: rules pull out the details, like who, what, and when
-4. **Act**: Friday performs the task
-5. **Respond**: the reply is spoken back to you in Friday's style
+1. **Wake**: Vosk listens for the wake word on-device
+2. **Listen**: your command is converted to text with the offline speech recogniser
+3. **Understand and act**: Gemma 4 reads the command and calls the right tool (call, message, open app, reminder, music, to-do, flowchart). The model can call several tools for one sentence
+4. **Show**: the overlay panel displays what you said and any visual result
+5. **Respond**: the reply is spoken back in Friday's style
+
+Simple music and stop commands skip the model and run instantly.
 
 ---
 
@@ -59,12 +70,13 @@ It has a personality too: sharp, witty, and a little sarcastic.
 
 | Layer | Technology |
 |---|---|
-| Platform | Android |
+| Platform | Android (minSdk 28) |
 | Language | Kotlin |
-| Intent model | TensorFlow Lite (custom 5-class classifier) |
-| Slot extraction | Rule-based |
-| LLM | Gemma (`.litertlm`, about 2.5 GB) via LiteRT-LM, CPU backend |
-| Wake word | VOSK (offline) |
+| LLM | Gemma 4 E2B (`.litertlm`, about 2.6 GB) via LiteRT-LM |
+| Phone actions | LiteRT-LM tool calling (`ToolSet`) |
+| Overlay UI | Jetpack Compose in a system overlay window |
+| Music | Android `MediaPlayer` + `MediaSession` |
+| Wake word | Vosk (offline) |
 | Speech-to-Text | Google SpeechRecognizer (offline language pack) |
 | Text-to-Speech | Android system speech synthesis (offline voice data) |
 
@@ -72,12 +84,15 @@ It has a personality too: sharp, witty, and a little sarcastic.
 
 ## 📦 Getting started
 
-### Prerequisites
-- Android Studio (latest stable)
-- An Android device or emulator
-- Android 9 (API 28) or higher
+### Download the app
+Grab the latest APK from the [**Releases**](https://github.com/steve-dev-l7/assistant-friday/releases) page.
 
-### Installation
+### Build from source
+
+Prerequisites:
+- Android Studio (latest stable) with the Android 37.1 SDK platform installed
+- An Android device (a high-end phone is recommended for the LLM)
+- Android 9 (API 28) or higher
 
 ```bash
 # 1. Clone the repo
@@ -90,8 +105,17 @@ git clone https://github.com/steve-dev-l7/assistant-friday.git
 ```
 
 ### Permissions
-- **Microphone**: so Friday can hear you. Grant it on first launch.
-- **Internet**: used only once, to download the AI model on first launch. After that, Friday does not need a connection.
+
+| Permission | Why |
+|---|---|
+| Microphone | So Friday can hear you |
+| Notifications | Foreground service and music player controls |
+| Display over other apps | The overlay panel |
+| Contacts | Find who to call or message |
+| Phone | Place calls |
+| SMS | Send messages |
+| Music and audio | Find songs on your phone for the built-in player |
+| Internet | Used only once, to download the AI model |
 
 ---
 
@@ -100,7 +124,7 @@ git clone https://github.com/steve-dev-l7/assistant-friday.git
 Friday is fully offline, but three things must be downloaded the first time.
 
 ### 1. Download the AI model (automatic)
-- On the **first app launch**, Friday downloads its Gemma model (about **2.5 GB**).
+- On the **first app launch**, Friday downloads its Gemma 4 model (about **2.6 GB**).
 - Connect to **Wi-Fi** and keep at least **3 GB of free storage**.
 - Wait until the download finishes. This happens only once, and the model is stored on your phone.
 
@@ -128,13 +152,29 @@ After all three steps, turn off your internet and Friday will keep working. ✈�
 
 ## 💬 Example commands
 
-| You say | Friday understands |
+| You say | What happens |
 |---|---|
-| `"Hello Friday"` | Greeting intent |
-| `"Remind me to call Mom at 6 PM"` | Task: call, Target: Mom, Time: 6 PM |
-| `"Who are you to me"` | Conversation intent |
+| `"Call mom"` / `"dial mom"` | Looks up the contact and places the call |
+| `"Tell Steve I'll be late"` | Sends an SMS to Steve |
+| `"Open YouTube"` | Launches the app |
+| `"Remind me to drink water in 10 minutes"` | Sets a reminder |
+| `"What time is it?"` | Reads the real current time |
+| `"Play music"` / `"next song"` / `"pause"` | Shuffles your music, controls playback |
+| `"Add buy milk to my list"` | Saves a to-do and shows the list |
+| `"Explain how Java multithreading works"` | Draws a flowchart and explains each step aloud |
+| `"Write a Kotlin function to reverse a string"` | Shows the code in the viewer and explains it briefly |
+| `"Open gallery and play music"` | Runs both actions (experimental) |
+| `"Tell me a joke"` | Normal conversation |
 
-> ⚠️ Update this table with your 5 real intents and sample commands.
+---
+
+## ⚠️ Known limitations
+
+- **A small model makes mistakes.** Gemma 4 E2B sometimes talks about an action instead of calling the tool, or picks the wrong one. Single commands work best. Multi-action sentences are experimental.
+- **SMS is sent without a confirmation step**, so check what Friday heard before relying on it.
+- **Wake word can trigger on media.** If a video or reel says the wake word, Friday may wake up. Speaker verification is on the roadmap.
+- **Contact matching is fuzzy.** Nicknames work only if they match what is saved in your contacts.
+- **Phones differ.** GPU acceleration, overlay behaviour and lock screen controls can vary between phone brands.
 
 ---
 
@@ -144,26 +184,42 @@ After all three steps, turn off your internet and Friday will keep working. ✈�
 assistant-friday/
 ├── app/
 │   ├── src/main/
-│   │   ├── java/com/example/friday/   # App source code
-│   │   ├── assets/                    # TFLite model + vocab files
-│   │   └── res/                       # UI resources
-│   └── build.gradle
+│   │   ├── java/com/example/friday/
+│   │   │   ├── FridayService.kt          # Foreground service: wake word, STT, TTS, overlay glue
+│   │   │   ├── FridayBrain.kt            # Gemma engine, system prompt, streaming
+│   │   │   ├── FridayTools.kt            # Tools the model can call
+│   │   │   ├── UserCommandExecutor.kt    # Calls, SMS, apps, reminders, music actions
+│   │   │   ├── MusicLibrary.kt           # Finds songs, filters voice notes and call recordings
+│   │   │   ├── MusicPlayer.kt            # Player with notification and lock screen controls
+│   │   │   ├── MusicRouter.kt            # Instant music commands without the model
+│   │   │   ├── FridayPanel.kt            # Overlay window and panel controller
+│   │   │   ├── PanelCards.kt             # Compose cards: to-do, code, mission, flowchart
+│   │   │   ├── PanelModels.kt            # Panel state classes
+│   │   │   ├── FlowChart.kt              # Animated flowchart drawing
+│   │   │   ├── FenceSplitter.kt          # Splits replies into speech and code blocks
+│   │   │   ├── TodoStore.kt              # Saved to-do list
+│   │   │   ├── ModelAssetManager.kt      # Resumable parallel model download
+│   │   │   ├── WakeWordManager.kt        # Vosk wake word
+│   │   │   └── CommandListenerManager.kt # Speech recogniser for commands
+│   │   └── res/                          # UI resources
+│   └── build.gradle.kts
 ├── README.md
 └── ...
 ```
-
-> ⚠️ Adjust this to match your actual folders.
 
 ---
 
 ## 🗺️ Roadmap
 
 - [x] On-device STT and TTS
-- [x] 5-class intent classifier (TFLite)
-- [x] Rule-based slot extraction
+- [x] On-device LLM with tool calling (replaced the old TFLite intent classifier)
 - [x] Character personality
-- [ ] More intent classes
-- [ ] More response variety
+- [x] Overlay panel with flowcharts, to-do and code viewer
+- [x] Built-in music player with notification and lock screen controls
+- [ ] Speaker verification, so only the owner can wake Friday
+- [ ] Music folder picker
+- [ ] Confirmation step before sending messages
+- [ ] Better multi-action reliability
 
 ---
 

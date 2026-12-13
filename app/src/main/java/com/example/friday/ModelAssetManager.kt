@@ -18,8 +18,8 @@ import java.net.URL
 object ModelAssetManager {
 
     private const val TAG = "ModelAssetManager"
-    private const val MODEL_FILE_NAME = "gemma4_e2b.litertlm"
-    private const val MODEL_URL = "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm"
+    private const val MODEL_FILE_NAME = "gemma4_e4b.litertlm"
+    private const val MODEL_URL = "https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/main/gemma-4-E4B-it.litertlm?utm_source=chatgpt.com"
 
     private const val CHUNK_COUNT = 4          // parallel connections -> speed boost
     private const val MAX_RETRIES = 5          // per chunk / per attempt

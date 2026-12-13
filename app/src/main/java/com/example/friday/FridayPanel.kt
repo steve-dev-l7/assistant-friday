@@ -10,40 +10,29 @@ import android.view.Gravity
 import android.view.WindowManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.lifecycle.*
-import androidx.savedstate.SavedStateRegistry
-import androidx.savedstate.SavedStateRegistryController
-import androidx.savedstate.SavedStateRegistryOwner
-import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-
-class PanelState {
-    var visible by mutableStateOf(false)
-    var transcript by mutableStateOf("")
-    var chart by mutableStateOf<FlowChart?>(null)
-}
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.platform.ComposeView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.savedstate.SavedStateRegistry
+import androidx.savedstate.SavedStateRegistryController
+import androidx.savedstate.SavedStateRegistryOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 
 // Activity illa, so Compose ku thevaiyaana owners naamae kudukkanum
 private class OverlayOwner : LifecycleOwner, SavedStateRegistryOwner, ViewModelStoreOwner {
@@ -69,6 +58,7 @@ enum class PanelCorner(val origin: TransformOrigin) {
 fun FridayPanelUI(
     state: PanelState,
     corner: PanelCorner = PanelCorner.TOP_LEFT,   // indha corner anchor, angirundhu pull aagum
+    onTodoChanged: () -> Unit,
     onClose: () -> Unit
 ) {
     // first composition la false -> true pogum bodhu thaan enter animation guaranteed ah play aagum
@@ -88,37 +78,14 @@ fun FridayPanelUI(
             animationSpec = tween(250, easing = FastOutLinearInEasing)
         ) + fadeOut(tween(200))
     ) {
-        Column(
-            Modifier.padding(16.dp).fillMaxWidth()
-                .background(Color(0x99101114), RoundedCornerShape(28.dp))
-                .padding(20.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                BasicText(
-                    "FRIDAY", modifier = Modifier.weight(1f),
-                    style = TextStyle(color = Color(0xFF8AB4F8), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                )
-                BasicText(
-                    "✕", modifier = Modifier.clickable { onClose() }.padding(8.dp),
-                    style = TextStyle(color = Color.White, fontSize = 18.sp)
-                )
-            }
-            Spacer(Modifier.height(8.dp))
-            BasicText(state.transcript, style = TextStyle(color = Color.White, fontSize = 20.sp))
-
-            state.chart?.let { chart ->
-                Spacer(Modifier.height(16.dp))
-                BasicText(chart.title, style = TextStyle(color = Color(0xFF8AB4F8), fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
-                Spacer(Modifier.height(14.dp))
-                FlowchartView(chart)
-            }
-        }
+        PanelContent(state, onTodoChanged, onClose)
     }
 }
 
 class FridayPanel(private val context: Context) {
 
     val state = PanelState()
+
     private val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val handler = Handler(Looper.getMainLooper())
     private var view: ComposeView? = null
@@ -127,28 +94,29 @@ class FridayPanel(private val context: Context) {
 
     fun canShow() = Settings.canDrawOverlays(context)
 
-    fun setTranscript(text: String) {
+    /** Rich content (chart / code / todo) irundha service konjam neram jaasthi open vaikkalaam */
+    fun hasRichContent(): Boolean =
+        state.chart != null || state.code != null || state.todos.isNotEmpty()
+
+    // ---------------------------------------------------------------
+    // Core helper: main thread la panel attach panni, block run panni, show pannum
+    // ---------------------------------------------------------------
+    private fun ui(block: () -> Unit) {
         handler.post {
             if (!canShow()) return@post
             handler.removeCallbacks(hideRunnable)
             attach()
-            state.transcript = text
+            block()
             state.visible = true
         }
     }
 
-    fun showChart(chart: FlowChart): Boolean {
-        if (!canShow()) return false
-        handler.post {
-            handler.removeCallbacks(hideRunnable)
-            attach()
-            state.chart = chart
-            state.visible = true
-        }
-        return true
-    }
+    // ---------------------------------------------------------------
+    // Transcript / lifecycle
+    // ---------------------------------------------------------------
+    fun setTranscript(text: String) = ui { state.transcript = text }
 
-    fun clearChart() { handler.post { state.chart = null } }
+    fun clearCards() { handler.post { state.clearCards() } }
 
     fun hideAfter(ms: Long) {
         handler.removeCallbacks(hideRunnable)
@@ -163,6 +131,63 @@ class FridayPanel(private val context: Context) {
         }
     }
 
+    // ---------------------------------------------------------------
+    // Flowchart
+    // ---------------------------------------------------------------
+    fun showChart(chart: FlowChart): Boolean {
+        if (!canShow()) return false
+        ui { state.chart = chart }
+        return true
+    }
+
+    // ---------------------------------------------------------------
+    // Mission steps (tools run aagumbodhu ovvonnum log pannum)
+    // ---------------------------------------------------------------
+    fun logStep(label: String, ok: Boolean) = ui { state.mission.add(MissionStep(label, ok)) }
+
+    // ---------------------------------------------------------------
+    // Todo (disk la save aagum, overlay permission illa na kooda)
+    // ---------------------------------------------------------------
+    fun addTodos(items: List<String>): Int {
+        val cur = TodoStore.load(context).toMutableList()
+        items.forEach { t -> if (cur.none { it.text.equals(t, true) }) cur.add(TodoItem(t)) }
+        TodoStore.save(context, cur)
+        ui { state.todos.clear(); state.todos.addAll(cur) }
+        return cur.size
+    }
+
+    fun showTodos(): Int {
+        val cur = TodoStore.load(context)
+        ui { state.todos.clear(); state.todos.addAll(cur) }
+        return cur.size
+    }
+
+    fun completeTodo(query: String): String? {
+        val cur = TodoStore.load(context).toMutableList()
+        val i = cur.indexOfFirst { query.lowercase() in it.text.lowercase() }
+        if (i < 0) return null
+        cur[i] = cur[i].copy(done = true)
+        TodoStore.save(context, cur)
+        ui { state.todos.clear(); state.todos.addAll(cur) }
+        return cur[i].text
+    }
+
+    // ---------------------------------------------------------------
+    // Code viewer (FenceSplitter idhai call pannum)
+    // ---------------------------------------------------------------
+    fun beginCode(language: String) = ui { state.code = CodeBlockState(language) }
+
+    fun appendCode(chunk: String) {
+        handler.post { state.code?.let { it.code += chunk } }
+    }
+
+    fun endCode() {
+        handler.post { state.code?.done = true }
+    }
+
+    // ---------------------------------------------------------------
+    // Overlay window attach / detach
+    // ---------------------------------------------------------------
     private fun attach() {
         if (view != null) return
         val o = OverlayOwner()
@@ -170,16 +195,22 @@ class FridayPanel(private val context: Context) {
             setViewTreeLifecycleOwner(o)
             setViewTreeSavedStateRegistryOwner(o)
             setViewTreeViewModelStoreOwner(o)
-            setContent { FridayPanelUI(state) { hide() } }
+            setContent {
+                FridayPanelUI(
+                    state = state,
+                    onTodoChanged = { TodoStore.save(context, state.todos.toList()) },
+                    onClose = { hide() }
+                )
+            }
         }
         o.start()
         val lp = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,     // touchable (✕ button ku), keyboard focus edukkaadhu
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,   // touchable (✕, todo tap ku), keyboard focus edukkaadhu
             PixelFormat.TRANSLUCENT
-        ).apply { gravity = Gravity.CENTER }                    // Gravity.TOP / BOTTOM try pannalaam
+        ).apply { gravity = Gravity.CENTER }                  // Gravity.TOP / BOTTOM um try pannalaam
         try {
             wm.addView(cv, lp)
             view = cv; owner = o
@@ -193,6 +224,7 @@ class FridayPanel(private val context: Context) {
         view?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         owner?.stop()
         view = null; owner = null
-        state.chart = null
+        state.transcript = ""
+        state.clearCards()
     }
 }
