@@ -72,7 +72,7 @@ Simple music and stop commands skip the model and run instantly.
 |---|---|
 | Platform | Android (minSdk 28) |
 | Language | Kotlin |
-| LLM | Gemma 4 E2B (`.litertlm`, about 2.6 GB) via LiteRT-LM |
+| LLM | Gemma 4 E4B (`.litertlm`, about 3.6 GB) via LiteRT-LM |
 | Phone actions | LiteRT-LM tool calling (`ToolSet`) |
 | Overlay UI | Jetpack Compose in a system overlay window |
 | Music | Android `MediaPlayer` + `MediaSession` |
