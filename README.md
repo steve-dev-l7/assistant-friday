@@ -233,7 +233,7 @@ assistant-friday/
 The source code is released under the [MIT License](LICENSE).
 
 ### Third-party components
-- The AI model (Gemma) is **not** part of this repository. The app downloads it on first launch, and it is covered by Google's Gemma license: https://ai.google.dev/gemma/terms
+- The AI model (Gemma 4) is not part of this repository. The app downloads it on first launch, and it is licensed under Apache 2.0.
 - Vosk, LiteRT-LM, Jetpack Compose and other libraries keep their own licenses.
 
 ## 🤝 Contributing
