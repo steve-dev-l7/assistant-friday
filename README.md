@@ -29,7 +29,7 @@ It has a personality too: sharp, witty, and a little sarcastic.
 ## 🚀 Features
 
 - 🔒 **Fully offline**: after the one-time setup, everything runs on-device and nothing is sent to a server
-- 🤖 **On-device LLM with tool calling**: Gemma 4 E2B (`.litertlm`, about 3.6 GB) runs locally through LiteRT-LM. The model decides which phone action to run, so there is no separate intent classifier
+- 🤖 **On-device LLM with tool calling**: Gemma 4 E4B (`.litertlm`, about 3.6 GB) runs locally through LiteRT-LM. The model decides which phone action to run, so there is no separate intent classifier
 - 📞 **Phone control**: call contacts, send SMS, open apps, set reminders and timers, ask the time
 - 🎵 **Built-in music player**: shuffles music from your phone, with notification and lock screen controls. Voice notes and call recordings are filtered out
 - 🪟 **Visual overlay panel**: a panel that pops open from a screen corner and shows
