@@ -160,7 +160,15 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
         if(detected == "intruder"){
             music.holdForVoice()
             wakeWordManager?.stopForHandsOff()
-            askFriday("Intruder is trying to use you, so reply in a little manner and punchy line, no tool calling and that intruder is not same user so describe  directly intruder")
+            askFriday(
+                "A stranger, not your owner, just tried to wake you. " +
+                        "Reply directly to that stranger in ONE short sentence, maximum 12 words. " +
+                        "Be cold, sassy and a little amused. No tool calls, no questions, no emojis. " +
+                        "Never address your owner. " +
+                        "Examples of the tone, do not copy them: " +
+                        "\"Nice try. I only answer to one voice, and it is not yours.\" " +
+                        "\"Wrong voice. Walk away.\""
+            )
         }
 
     }

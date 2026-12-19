@@ -294,7 +294,7 @@ class HomePage : AppCompatActivity(), TextToSpeech.OnInitListener {
                     bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
                 }
                 .setNegativeButton("cancel"){dialog,which->
-                    dialog.dismiss()
+                    this.dialog.dismiss()
                     Toast.makeText(this,"Activation Canceled by user", Toast.LENGTH_LONG).show()
                 }.show()
 

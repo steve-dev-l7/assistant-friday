@@ -237,7 +237,8 @@ class WakeWordManager(
 
         if (!SpeakerVerifier.verify(context, obj)) {
             INTRUDER_TRY++
-            if(INTRUDER_TRY>=3){
+            if(INTRUDER_TRY == 3){
+                INTRUDER_TRY = 0
                 listener.onWakeWordDetected("intruder", "")
             }
             Log.d(TAG, "wake word '$text' ignored (not the owner)")
