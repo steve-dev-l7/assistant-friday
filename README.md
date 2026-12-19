@@ -50,7 +50,7 @@ And she answers in Tanglish when you talk to her in Tamil or Tanglish.
 - 🛡️ **Speaker verification**: enroll your voice once, and Friday ignores the wake word from anyone else. The voiceprint is stored only on your phone. See [Speaker verification](#️-speaker-verification)
 - 🤖 **On-device LLM with tool calling**: Gemma 4 E4B (`.litertlm`, about 3.6 GB) runs locally through LiteRT-LM. The model decides which phone action to run, so there is no separate intent classifier
 - 📞 **Phone control**: call contacts, send SMS, open apps, set reminders and timers, ask the time
-- 📵 **Missed call auto-reply**: when you miss a call, Friday texts the caller that you are unavailable
+- 📵 **Missed call auto-reply**: when you miss a call, Friday texts the caller that you are unavailable (Under development).
 - 🎵 **Built-in music player**: shuffles music from your phone, with notification and lock screen controls. Voice notes and call recordings are filtered out
 - 🪟 **Visual overlay panel**: a panel that pops open from a screen corner and shows
   - your words live while you speak
@@ -62,7 +62,7 @@ And she answers in Tanglish when you talk to her in Tamil or Tanglish.
 - 🗣️ **Speech-to-Text (STT)**: talk to Friday naturally
 - 🔊 **Text-to-Speech (TTS)**: Friday talks back in voice, sentence by sentence while the model is still generating
 - 😎 **Character**: a witty, sassy personality that makes every reply feel alive
-- 🤖 **Edith robot control**: drive Edith, change her OLED eye expressions, switch between manual and roam mode, and grab a camera photo, all over your local Wi-Fi
+- 🤖 **Edith robot control**: drive Edith, change her OLED eye expressions, switch between manual and roam mode, and grab a camera photo, all over your local Wi-Fi (Under development).
 - ⚡ **Fast and lightweight**: no network latency and no extra classifier model to ship
 
 ---
