@@ -11,7 +11,7 @@
 ![LLM](https://img.shields.io/badge/LLM-Gemma%204%20E4B-4285F4?logo=google&logoColor=white)
 ![Speaker Verification](https://img.shields.io/badge/Speaker%20Verification-Vosk-2ECC71?logo=android&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-Doom%20HUD-0B140E?labelColor=2ECC71)
-![Version](https://img.shields.io/badge/version-1.1.0-blue)
+![Version](https://img.shields.io/badge/version-1.2.0-blue)
 ![Status](https://img.shields.io/badge/status-beta-orange)
 
 </div>
@@ -34,7 +34,7 @@ And she answers in Tanglish when you talk to her in Tamil or Tanglish.
 
 ---
 
-## 🆕 What's new in v1.1.0 (Doom Edition)
+## 🆕 What's new in v1.2.0 (Doom Edition)
 
 - 🟢 **New Doom-style green HUD UI**: a dark, near-black screen with neon green glow, HUD borders and cracked-edge accents
 - 🛡️ **Speaker verification**: Friday now wakes up only for **your** voice, using Vosk's speaker model
