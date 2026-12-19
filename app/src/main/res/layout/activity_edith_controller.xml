@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#12090E"
+    android:background="#050A07"
     tools:context=".EdithControllerActivity"
     tools:ignore="HardcodedText">
 
@@ -29,7 +29,7 @@
             android:fontFamily="serif"
             android:gravity="center"
             android:text="Edith"
-            android:textColor="#F0C8B8"
+            android:textColor="#C8F0D2"
             android:textSize="36sp"
             android:textStyle="bold" />
 
@@ -40,7 +40,7 @@
             android:gravity="center"
             android:letterSpacing="0.2"
             android:text="REMOTE CONTROL"
-            android:textColor="#C9956A"
+            android:textColor="#2ECC71"
             android:textSize="10sp" />
     </LinearLayout>
 
@@ -56,7 +56,7 @@
         android:gravity="center"
         android:padding="14dp"
         android:text="Connecting..."
-        android:textColor="#E8C4A8"
+        android:textColor="#A8E6BC"
         android:textSize="13sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
@@ -86,7 +86,7 @@
             android:background="@drawable/edittext_bg"
             android:gravity="center"
             android:text="▲"
-            android:textColor="#F0C8B8"
+            android:textColor="#C8F0D2"
             android:textSize="30sp" />
 
         <LinearLayout
@@ -102,7 +102,7 @@
                 android:background="@drawable/edittext_bg"
                 android:gravity="center"
                 android:text="◀"
-                android:textColor="#F0C8B8"
+                android:textColor="#C8F0D2"
                 android:textSize="30sp" />
 
             <TextView
@@ -113,7 +113,7 @@
                 android:background="@drawable/edittext_bg"
                 android:gravity="center"
                 android:text="■"
-                android:textColor="#C9956A"
+                android:textColor="#2ECC71"
                 android:textSize="30sp" />
 
             <TextView
@@ -124,7 +124,7 @@
                 android:background="@drawable/edittext_bg"
                 android:gravity="center"
                 android:text="▶"
-                android:textColor="#F0C8B8"
+                android:textColor="#C8F0D2"
                 android:textSize="30sp" />
         </LinearLayout>
 
@@ -136,7 +136,7 @@
             android:background="@drawable/edittext_bg"
             android:gravity="center"
             android:text="▼"
-            android:textColor="#F0C8B8"
+            android:textColor="#C8F0D2"
             android:textSize="30sp" />
     </LinearLayout>
 
@@ -230,7 +230,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Auto roam"
-            android:textColor="#E8C4A8"
+            android:textColor="#A8E6BC"
             android:textSize="13sp" />
 
         <TextView
@@ -239,7 +239,7 @@
             android:layout_height="wrap_content"
             android:padding="8dp"
             android:text="⚙ IP"
-            android:textColor="#C9956A"
+            android:textColor="#2ECC71"
             android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>

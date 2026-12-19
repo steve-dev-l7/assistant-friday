@@ -6,7 +6,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#12090E"
+    android:background="#050A07"
     tools:context=".HomePage"
     tools:ignore="HardcodedText">
 
@@ -23,26 +23,13 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="serif"
-            android:gravity="center"
-            android:letterSpacing="0.02"
-            android:text="Friday"
-            android:textColor="#F0C8B8"
-            android:textSize="45sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:gravity="center"
-            android:letterSpacing="0.2"
-            android:text="AI ASSISTANT"
-            android:textColor="#C9956A"
-            android:textSize="10sp" />
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="66dp"
+            android:adjustViewBounds="true"
+            android:contentDescription="Friday"
+            android:scaleType="fitCenter"
+            android:src="@drawable/friday_title" />
 
     </LinearLayout>
 
@@ -78,7 +65,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Friday is sleeping..."
-                android:textColor="#E8C4A8"
+                android:textColor="#A8E6BC"
                 android:textSize="13sp"
                 android:textStyle="bold"/>
 
@@ -87,7 +74,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Tap below to wake up"
-                android:textColor="#6B4040"
+                android:textColor="#3F6B50"
                 android:textSize="11sp"
                 android:layout_marginTop="2dp"/>
 
@@ -136,7 +123,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Chat"
-                android:textColor="#A07060"
+                android:textColor="#5FA37A"
                 android:textSize="11sp"
                 android:layout_marginTop="4dp"/>
 
@@ -165,7 +152,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="Settings"
-                android:textColor="#A07060"
+                android:textColor="#5FA37A"
                 android:textSize="11sp" />
 
         </LinearLayout>
@@ -193,7 +180,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Edith"
-                android:textColor="#A07060"
+                android:textColor="#5FA37A"
                 android:textSize="11sp"
                 android:layout_marginTop="4dp"/>
 
@@ -211,7 +198,7 @@
         android:paddingTop="14dp"
         android:paddingBottom="14dp"
         android:text="Wake up Friday"
-        android:textColor="#2A1008"
+        android:textColor="#04120A"
         android:textSize="15sp"
         android:textStyle="bold"
         app:backgroundTint="@null"

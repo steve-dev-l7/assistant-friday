@@ -1,5 +1,4 @@
 import com.android.testing.utils.parseMinorApiFromHash
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -31,8 +30,8 @@ android {
         applicationId = "com.example.friday"
         minSdk = 28
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -69,7 +68,7 @@ dependencies {
     //noinspection UseTomlInstead
     implementation("com.alphacephei:vosk-android:0.3.75")
     //noinspection UseTomlInstead
-    implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.1")
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.21.0")
     //noinspection UseTomlInstead
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
     //noinspection UseTomlInstead

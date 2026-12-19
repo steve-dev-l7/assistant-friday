@@ -25,6 +25,8 @@ import android.os.Looper
 import android.util.Log
 import android.util.Size
 import androidx.core.content.ContextCompat
+import android.graphics.RadialGradient
+import android.graphics.Shader
 
 class MusicPlayer(private val context: Context) {
 
@@ -73,9 +75,25 @@ class MusicPlayer(private val context: Context) {
     private val placeholderArt: Bitmap by lazy {
         val bmp = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-        c.drawColor(0xFF15181D.toInt())
+        c.drawColor(0xFF050A07.toInt())
+
+        val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = RadialGradient(
+                256f, 256f, 260f,
+                intArrayOf(0x552ECC71, 0x00050A07), null, Shader.TileMode.CLAMP
+            )
+        }
+        c.drawCircle(256f, 256f, 260f, glow)
+
+        val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 6f
+            color = 0xFF2ECC71.toInt()
+        }
+        c.drawCircle(256f, 256f, 190f, ring)
+
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFF8AB4F8.toInt()
+            color = 0xFF3DDC84.toInt()
             textSize = 240f
             textAlign = Paint.Align.CENTER
         }
@@ -335,6 +353,7 @@ class MusicPlayer(private val context: Context) {
         val t = current
         val b = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_media_play)
+            .setColor(0xFF2ECC71.toInt())
             .setContentTitle(t?.title ?: "Friday Music")
             .setContentText(t?.artist.orEmpty())
             .setLargeIcon(art())

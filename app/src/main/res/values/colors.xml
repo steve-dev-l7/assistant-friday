@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="doom_bg">#050A07</color>
+    <color name="doom_surface">#0B140E</color>
+    <color name="doom_panel">#0F2A18</color>
+    <color name="doom_border">#1F5A38</color>
+    <color name="doom_green">#2ECC71</color>
+    <color name="doom_green_bright">#3DDC84</color>
+    <color name="doom_glow">#7CFFB2</color>
+    <color name="doom_text">#C8F0D2</color>
+    <color name="doom_text_soft">#A8E6BC</color>
+    <color name="doom_muted">#5FA37A</color>
+    <color name="doom_dim">#3F6B50</color>
+    <color name="doom_on_green">#04120A</color>
 </resources>

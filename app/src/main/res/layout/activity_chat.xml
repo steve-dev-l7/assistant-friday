@@ -6,7 +6,7 @@
     android:id="@+id/chatRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#12090E"
+    android:background="#050A07"
     tools:context=".ActivityChat"
     tools:ignore="HardcodedText">
 
@@ -34,7 +34,7 @@
             android:contentDescription="Back"
             android:padding="8dp"
             android:src="@drawable/ic_back"
-            app:tint="#E8C4A8" />
+            app:tint="#A8E6BC" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -48,7 +48,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="serif"
                 android:text="Friday"
-                android:textColor="#F0C8B8"
+                android:textColor="#C8F0D2"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -70,7 +70,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Chat active."
-                    android:textColor="#A07060"
+                    android:textColor="#5FA37A"
                     android:textSize="11sp" />
 
             </LinearLayout>
@@ -84,7 +84,7 @@
             android:contentDescription="Settings"
             android:padding="6dp"
             android:src="@drawable/settings"
-            app:tint="#C9956A" />
+            app:tint="#2ECC71" />
 
     </LinearLayout>
 
@@ -127,7 +127,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Friday is thinking..."
-            android:textColor="#A07060"
+            android:textColor="#5FA37A"
             android:textSize="12sp" />
 
     </LinearLayout>
@@ -137,7 +137,7 @@
         android:id="@+id/inputBar"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="#1A0F14"
+        android:background="#0B140E"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="12dp"
@@ -169,8 +169,8 @@
                 android:maxLines="4"
                 android:paddingTop="12dp"
                 android:paddingBottom="12dp"
-                android:textColor="#F0C8B8"
-                android:textColorHint="#6B4040"
+                android:textColor="#C8F0D2"
+                android:textColorHint="#3F6B50"
                 android:textSize="14sp" />
 
         </LinearLayout>
@@ -185,7 +185,7 @@
             android:contentDescription="Send"
             android:padding="12dp"
             android:src="@drawable/ic_send"
-            app:tint="#2A1008" />
+            app:tint="#04120A" />
 
     </LinearLayout>
 

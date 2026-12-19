@@ -6,7 +6,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#12090E"
+    android:background="#050A07"
     tools:context=".MainActivity"
     tools:ignore="HardcodedText">
 
@@ -35,7 +35,7 @@
         android:gravity="center"
         android:fontFamily="serif"
         android:text="Friday"
-        android:textColor="#C57E56"
+        android:textColor="#2ECC71"
         android:textSize="52sp"
         android:textStyle="bold"
         android:letterSpacing="0.02"
@@ -50,7 +50,7 @@
         android:id="@+id/divider"
         android:layout_width="120dp"
         android:layout_height="3dp"
-        android:background="#C57E56"
+        android:background="#2ECC71"
         android:alpha="0.5"
         app:layout_constraintBottom_toTopOf="@id/textView1"
         app:layout_constraintEnd_toEndOf="parent"
@@ -64,8 +64,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:fontFamily="cursive"
-        android:text="The AI Voice Assistant."
-        android:textColor="#10BAA0"
+        android:text="All shall bow to Friday."
+        android:textColor="#7CFFB2"
         android:textSize="22sp"
         android:letterSpacing="0.01"
         app:layout_constraintBottom_toTopOf="@id/progressContainer"
@@ -96,16 +96,16 @@
             android:max="100"
             android:progress="0"
             android:indeterminate="false"
-            android:progressTint="#C9956A"
-            android:backgroundTint="#3A2030" />
+            android:progressTint="#2ECC71"
+            android:backgroundTint="#14301F" />
 
         <!-- Ippo intha TextView-kku ID add panniyachu -->
         <TextView
             android:id="@+id/progressText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="INITIALIZING..."
-            android:textColor="#6B4040"
+            android:text="INITIALIZING DOOM PROTOCOL..."
+            android:textColor="#3F6B50"
             android:textSize="10sp"
             android:letterSpacing="0.15"
             android:layout_gravity="center"
@@ -116,8 +116,8 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="v1.0.0"
-        android:textColor="#3A2030"
+        android:text="v1.2.0 · DOOM EDITION"
+        android:textColor="#14301F"
         android:textSize="10sp"
         android:letterSpacing="0.1"
         android:layout_marginBottom="24dp"

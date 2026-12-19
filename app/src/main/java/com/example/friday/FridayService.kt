@@ -19,7 +19,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.util.Locale
 
-class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.OnInitListener , CommandListenerManager.CommandResultListener, UserCommandExecutor.ExecutorFeedbackListener{
+class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.OnInitListener , CommandListenerManager.CommandResultListener, UserCommandExecutor.ExecutorFeedbackListener, WakeWordManager.EnrollListener{
 
     private var CHANNELID="HappyBackgroundService"
 
@@ -149,12 +149,18 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
     }
 
     //rom WakeWordManager interface user friday or happy nu call panna detect agutha illaiyanu inga tha theriyum true na detected else not detected
-    override fun onWakeWordDetected(detected: Boolean, text: String) {
-        if(detected){
+    override fun onWakeWordDetected(detected: String, text: String) {
+        if(detected == "owner"){
             music.holdForVoice()
             speakOut("Yes?","HEARING")
             panel.clearCards()
             panel.setTranscript("Listening…")
+        }
+
+        if(detected == "intruder"){
+            music.holdForVoice()
+            wakeWordManager?.stopForHandsOff()
+            askFriday("Intruder is trying to use you, so reply in a little manner and punchy line, no tool calling and that intruder is not same user so describe  directly intruder")
         }
 
     }
@@ -277,6 +283,14 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
         speakOut("Deactivating Friday","DEACTIVATE_SERVICE")
     }
 
+    override fun commandExecutorOnEnrollVoice() {
+        speakOut(
+            "Okay, let me learn your voice. I will say the count after each try. Say hey Friday, five times, one at a time.",
+            "ENROLL_INTRO"
+        )
+        wakeWordManager?.startEnrollment(this)
+    }
+
     fun startCallListener(){
 
         if(!isCallListenerActive){
@@ -345,5 +359,21 @@ class FridayService : Service(), WakeWordManager.WakeWordListener, TextToSpeech.
                 }
             )
         }
+    }
+
+    override fun onEnrollStep(done: Int, total: Int) {
+        speakOut("$done of $total", "ENROLL_STEP")
+    }
+
+    override fun onEnrollHint(message: String) {
+        speakOut(message, "ENROLL_HINT")
+    }
+
+    override fun onEnrollFinished(success: Boolean) {
+        speakOut(
+            if (success) "Done. From now on I will wake up only for your voice."
+            else "That did not work. Say, enroll my voice, to try again.",
+            "ENROLL_DONE"
+        )
     }
 }

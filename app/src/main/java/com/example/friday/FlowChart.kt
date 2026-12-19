@@ -1,11 +1,13 @@
 package com.example.friday
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,6 +27,17 @@ import kotlinx.coroutines.delay
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
+
+// ---- DOOM palette ----
+private val DoomGreen = Color(0xFF2ECC71)
+private val DoomGlow = Color(0xFF7CFFB2)
+private val DoomPanel = Color(0xFF0F2A18)
+private val DoomBorder = Color(0xFF1F5A38)
+private val DoomText = Color(0xFFC8F0D2)
+private val DoomOnGreen = Color(0xFF04120A)
+private val ArrowColor = Color(0xFF2ECC71).copy(alpha = 0.75f)
+
+private val NodeShape = CutCornerShape(topStart = 0.dp, topEnd = 12.dp, bottomEnd = 0.dp, bottomStart = 12.dp)
 
 data class FlowNode(val id: String, val label: String)
 data class FlowChart(val title: String, val nodes: List<FlowNode>, val edges: List<Pair<String, String>>)
@@ -81,7 +94,7 @@ fun FlowchartView(chart: FlowChart, stepDelayMs: Long = 900L) {
                     drawArrow(
                         Offset(sa.cx.toPx(), (sa.top + NODE_H).toPx()),
                         Offset(sb.cx.toPx(), sb.top.toPx()),
-                        Color(0xFF6B7684)
+                        ArrowColor
                     )
                 }
             }
@@ -102,15 +115,23 @@ fun FlowchartView(chart: FlowChart, stepDelayMs: Long = 900L) {
 @Composable
 private fun FlowNodeBox(label: String, visible: Boolean, active: Boolean, modifier: Modifier) {
     val p by animateFloatAsState(if (visible) 1f else 0f, tween(350), label = "node")
+    val bg by animateColorAsState(if (active) DoomGreen else DoomPanel, tween(300), label = "bg")
+    val border by animateColorAsState(if (active) DoomGlow else DoomBorder, tween(300), label = "border")
+    val textColor = if (active) DoomOnGreen else DoomText
+
     Box(
         modifier
             .graphicsLayer { alpha = p; scaleX = 0.8f + 0.2f * p; scaleY = 0.8f + 0.2f * p }
-            .background(if (active) Color(0xFF1A73E8) else Color(0xFF2B2F36), RoundedCornerShape(14.dp)),
+            .background(bg, NodeShape)
+            .border(1.dp, border, NodeShape),
         contentAlignment = Alignment.Center
     ) {
         BasicText(
             text = label, maxLines = 2, modifier = Modifier.padding(horizontal = 8.dp),
-            style = TextStyle(color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.Medium)
+            style = TextStyle(
+                color = textColor, fontSize = 13.sp, textAlign = TextAlign.Center,
+                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium
+            )
         )
     }
 }

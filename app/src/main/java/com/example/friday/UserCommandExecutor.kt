@@ -19,12 +19,8 @@ class UserCommandExecutor(private val context: Context, private val listener: Ex
     private val deactivateRegex =
         Regex("^(hey\\s+)?(friday\\s+)?(deactivate|shut\\s*down|go\\s+to\\s+sleep|stop\\s+listening)\\b")
 
-    private val musicActionRegex = Regex(
-        "^(hey\\s+)?(friday\\s+)?(pause|stop|resume|next|previous|prev|skip|shuffle)(\\s+(the\\s+)?(music|song|songs|track))?$"
-    )
-    private val playMusicRegex = Regex(
-        "^(hey\\s+)?(friday\\s+)?play(\\s+(some\\s+|a\\s+|the\\s+)?(music|song|songs|track|tracks)|\\s+(.+))$"
-    )
+    private val enrollRegex = Regex("^(enroll|enrol|and roll|register|learn|train)\\s+(my\\s+)?voice")
+    private val forgetRegex = Regex("^(forget|reset|delete|clear|remove)\\s+(my\\s+)?voice")
 
     private val reminderHandler = Handler(Looper.getMainLooper())
 
@@ -34,6 +30,7 @@ class UserCommandExecutor(private val context: Context, private val listener: Ex
         fun commandExecutorOnSpeak(text: String)
         fun commandExecutorOnUnknownQuery(rawCommand: String)
         fun commandExecutorOnDeactivate()
+        fun commandExecutorOnEnrollVoice()
     }
 
     init {
@@ -71,6 +68,14 @@ class UserCommandExecutor(private val context: Context, private val listener: Ex
         // 1. Deactivate instant check
         if (deactivateRegex.containsMatchIn(clean)) {
             listener.commandExecutorOnDeactivate()
+            return
+        }
+
+        val said = rawCommand.lowercase().trim().replace(Regex("[.!?,]+$"), "")
+        if (enrollRegex.containsMatchIn(said)) { listener.commandExecutorOnEnrollVoice(); return }
+        if (forgetRegex.containsMatchIn(said)) {
+            SpeakerVerifier.clear(context)
+            listener.commandExecutorOnSpeak("Voice profile deleted. I will wake up for anyone now.")
             return
         }
 

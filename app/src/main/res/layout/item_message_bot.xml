@@ -27,7 +27,7 @@
             android:layout_gravity="start"
             android:lineSpacingExtra="3dp"
             android:text="Hey, I'm awake! What can I help you with?"
-            android:textColor="#E8C4A8"
+            android:textColor="#A8E6BC"
             android:textSize="14sp" />
 
     </LinearLayout>
@@ -39,7 +39,7 @@
         android:layout_marginStart="6dp"
         android:layout_marginTop="4dp"
         android:text="9:41 AM"
-        android:textColor="#6B4040"
+        android:textColor="#3F6B50"
         android:textSize="10sp" />
 
 </LinearLayout>

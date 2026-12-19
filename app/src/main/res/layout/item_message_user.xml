@@ -28,7 +28,7 @@
             android:layout_gravity="end"
             android:lineSpacingExtra="3dp"
             android:text="Hey Friday, pause the movie"
-            android:textColor="#2A1008"
+            android:textColor="#04120A"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -41,7 +41,7 @@
         android:layout_marginTop="4dp"
         android:layout_marginEnd="6dp"
         android:text="9:41 AM"
-        android:textColor="#6B4040"
+        android:textColor="#3F6B50"
         android:textSize="10sp" />
 
 </LinearLayout>

@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#12090E"
+    android:background="#050A07"
     tools:ignore="HardcodedText"
     tools:context=".Settings">
 
@@ -14,7 +14,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:text="Settings"
-        android:textColor="#E8B8A0"
+        android:textColor="#A8E6BC"
         android:textSize="26sp"
         android:textStyle="bold"
         android:fontFamily="serif"
@@ -55,7 +55,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="User Details"
-                    android:textColor="#E8B8A0"
+                    android:textColor="#A8E6BC"
                     android:textStyle="bold"
                     android:textSize="16sp"/>
 
@@ -65,9 +65,9 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
                     android:hint="Your name"
-                    android:textColor="#F5E6DA"
-                    android:textColorHint="#8A6F72"
-                    android:backgroundTint="#4A2E30"
+                    android:textColor="#D8F5E0"
+                    android:textColorHint="#4F7D60"
+                    android:backgroundTint="#1F5A38"
                     android:inputType="textPersonName|textCapWords"
                     android:maxLines="1"
                     android:padding="8dp"/>
@@ -78,9 +78,9 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
                     android:hint="Mobile number"
-                    android:textColor="#F5E6DA"
-                    android:textColorHint="#8A6F72"
-                    android:backgroundTint="#4A2E30"
+                    android:textColor="#D8F5E0"
+                    android:textColorHint="#4F7D60"
+                    android:backgroundTint="#1F5A38"
                     android:inputType="phone"
                     android:maxLength="10"
                     android:maxLines="1"
@@ -92,9 +92,9 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
                     android:hint="Date of birth (tap to pick)"
-                    android:textColor="#F5E6DA"
-                    android:textColorHint="#8A6F72"
-                    android:backgroundTint="#4A2E30"
+                    android:textColor="#D8F5E0"
+                    android:textColorHint="#4F7D60"
+                    android:backgroundTint="#1F5A38"
                     android:focusable="false"
                     android:clickable="true"
                     android:inputType="none"
@@ -115,7 +115,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Friday Brain: Response Style"
-                    android:textColor="#E8B8A0"
+                    android:textColor="#A8E6BC"
                     android:textStyle="bold"
                     android:textSize="16sp"/>
 
@@ -124,7 +124,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="Recommended: Temperature 0.50, Top-P 0.90, Top-K 40"
-                    android:textColor="#8A6F72"
+                    android:textColor="#4F7D60"
                     android:textSize="11sp"/>
 
                 <!-- Temperature -->
@@ -134,13 +134,13 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:text="Temperature: 0.50"
-                    android:textColor="#F5E6DA"
+                    android:textColor="#D8F5E0"
                     android:textSize="14sp"/>
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Controls randomness. Low = focused and predictable, high = creative."
-                    android:textColor="#8A6F72"
+                    android:textColor="#4F7D60"
                     android:textSize="11sp"
                     android:layout_marginBottom="4dp"/>
                 <SeekBar
@@ -149,8 +149,8 @@
                     android:layout_height="wrap_content"
                     android:max="100"
                     android:progress="50"
-                    android:progressTint="#D9A882"
-                    android:thumbTint="#D9A882"/>
+                    android:progressTint="#3DDC84"
+                    android:thumbTint="#3DDC84"/>
 
                 <!-- Top-P -->
                 <TextView
@@ -159,13 +159,13 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:text="Top-P: 0.90"
-                    android:textColor="#F5E6DA"
+                    android:textColor="#D8F5E0"
                     android:textSize="14sp"/>
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Keeps only the most likely words that add up to this probability. Lower = safer word choice."
-                    android:textColor="#8A6F72"
+                    android:textColor="#4F7D60"
                     android:textSize="11sp"
                     android:layout_marginBottom="4dp"/>
                 <SeekBar
@@ -174,8 +174,8 @@
                     android:layout_height="wrap_content"
                     android:max="100"
                     android:progress="90"
-                    android:progressTint="#D9A882"
-                    android:thumbTint="#D9A882"/>
+                    android:progressTint="#3DDC84"
+                    android:thumbTint="#3DDC84"/>
 
                 <!-- Top-K -->
                 <TextView
@@ -184,13 +184,13 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:text="Top-K: 40"
-                    android:textColor="#F5E6DA"
+                    android:textColor="#D8F5E0"
                     android:textSize="14sp"/>
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Only considers the top K most likely next words. Lower = tighter, more repeatable replies."
-                    android:textColor="#8A6F72"
+                    android:textColor="#4F7D60"
                     android:textSize="11sp"
                     android:layout_marginBottom="4dp"/>
                 <SeekBar
@@ -199,8 +199,8 @@
                     android:layout_height="wrap_content"
                     android:max="100"
                     android:progress="40"
-                    android:progressTint="#D9A882"
-                    android:thumbTint="#D9A882"/>
+                    android:progressTint="#3DDC84"
+                    android:thumbTint="#3DDC84"/>
 
                 <!-- Reset -->
                 <TextView
@@ -211,7 +211,7 @@
                     android:layout_marginTop="16dp"
                     android:padding="8dp"
                     android:text="Reset to recommended"
-                    android:textColor="#D9A882"
+                    android:textColor="#3DDC84"
                     android:textSize="13sp"
                     android:clickable="true"
                     android:focusable="true"/>
@@ -227,7 +227,7 @@
                 android:background="@drawable/button_bg"
                 android:gravity="center"
                 android:text="Save Settings"
-                android:textColor="#12090E"
+                android:textColor="#050A07"
                 android:textStyle="bold"
                 android:textSize="16sp"
                 android:clickable="true"
